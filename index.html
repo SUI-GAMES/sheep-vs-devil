@@ -26,7 +26,7 @@ Territory Battle! Capture more territory than your opponent to win!
 </div>
 <main>
 <h1>🐑 SHEEP vs DEVIL</h1>
-<small>SUI GAMES · Ver.0.2</small>
+<small>SUI GAMES · Ver.0.3</small>
 <div id="hud"></div>
 <canvas width="360" height="300"></canvas>
 <p id="msg">Claim 80% of the land!</p>
@@ -59,11 +59,12 @@ const icons=['🐰','🦇','🐦‍⬛','🐕','🐐'];
 let stage=1,life=3,a,p,d,en,trail,
 mode='ready',muted=false,ac,clock=0;
 
-function unlock(){
+async function unlock(){
 try{
 ac??=new (window.AudioContext||window.webkitAudioContext)();
-if(ac.state==='suspended')ac.resume().catch(()=>{});
-}catch(e){}
+if(ac.state!=='running')await ac.resume();
+return ac.state==='running';
+}catch(e){return false}
 }
 
 function beep(notes){
@@ -83,11 +84,10 @@ t+=len;
 }
 }
 
-sound.onclick=()=>{
-unlock();
+sound.onclick=async()=>{
 muted=!muted;
 sound.textContent=muted?'🔇 SOUND OFF':'🔊 SOUND ON';
-if(!muted)beep([[660,.08]]);
+if(!muted){await unlock();beep([[660,.08]]);}
 };
 
 function reset(){
@@ -287,8 +287,8 @@ window.addEventListener('blur',()=>{
 d=[0,0];
 });
 
-next.onclick=()=>{
-unlock();
+next.onclick=async()=>{
+if(!muted)await unlock();
 if(mode==='over'||(mode==='clear'&&stage===5)){
 stage=1;
 life=3;
